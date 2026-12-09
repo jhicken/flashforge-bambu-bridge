@@ -18,7 +18,7 @@ if [ ! -f "$DIR/ff_bridge.py" ]; then
   mkdir -p "$DEST"
   (cd "$TMP" && tar cf - --exclude .git --exclude docs .) | (cd "$DEST" && tar xf -)
   rm -rf "$TMP"; trap - EXIT
-  if [ -r /dev/tty ]; then exec /bin/bash "$DEST/install.sh" "$@" < /dev/tty; fi
+  if (exec < /dev/tty) 2>/dev/null; then exec /bin/bash "$DEST/install.sh" "$@" < /dev/tty; fi
   exec /bin/bash "$DEST/install.sh" "$@"
 fi
 
