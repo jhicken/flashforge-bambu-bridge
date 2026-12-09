@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlashForge Creator 5</title>
+<link rel="icon" href="/assets/printer.png">
+<style>
+:root{
+  --bg:#f2f3f5; --card:#fff; --card2:#f7f8fa; --line:#e4e6ea; --text:#1f2329; --muted:#7a8089;
+  --green:#00ae42; --green2:#00c853; --greenbg:#e6f7ec; --red:#e5484d; --redbg:#fdecec; --amberbg:#fff5e1;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.04); --r:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#232326; --card:#2d2d31; --card2:#36363b; --line:#424248; --text:#e8e8ea; --muted:#9a9aa2;
+    --greenbg:#1d3a28; --redbg:#4a2427; --amberbg:#4a3a1c; --shadow:0 1px 3px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.muted{color:var(--muted)}
+/* ---------- top bar ---------- */
+.top{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.printer{display:flex;align-items:center;gap:12px;padding:4px 14px 4px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card2);min-width:280px}
+.printer img{width:46px;height:46px;object-fit:contain;border-radius:8px;background:#fff}
+.printer b{display:block;font-size:15px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.pill i{width:8px;height:8px;border-radius:50%;background:#aaa;display:inline-block}
+.pill.on i{background:var(--green);box-shadow:0 0 0 3px var(--greenbg)}
+.pill.off i{background:var(--red)}
+.top .sp{flex:1}
+.tabs{display:flex;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:3px}
+.tabs a{padding:5px 14px;border-radius:7px;text-decoration:none;color:var(--muted);font-weight:500}
+.tabs a.on{background:var(--card);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.linkbtn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 12px;cursor:pointer;text-decoration:none;color:var(--text);display:inline-flex;gap:6px;align-items:center}
+.linkbtn:hover{border-color:var(--green)}
+.banner{display:none;margin:12px 18px 0;padding:12px 16px;border-radius:var(--r);background:var(--greenbg);border:1px solid var(--green);align-items:center;gap:12px;cursor:pointer}
+.banner b{flex:1}
+/* ---------- layout ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);gap:14px;padding:14px 18px 40px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--line)}
+.card h3{margin:0;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.card .hd{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 0}
+.card .bd{padding:12px 16px 16px}
+/* ---------- camera ---------- */
+.cam{position:relative;aspect-ratio:4/3;max-height:62vh;background:#111;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
+.cam img{width:100%;height:100%;object-fit:contain;display:block}
+.cam .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#888;gap:10px}
+.cam .ov{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:center}
+.badge{background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:4px 9px;border-radius:6px;display:inline-flex;align-items:center;gap:6px;backdrop-filter:blur(6px)}
+.badge .rec{width:7px;height:7px;border-radius:50%;background:#ff3b30}
+.cambtn{background:rgba(0,0,0,.55);border:0;color:#fff;width:34px;height:34px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.cambtn:hover{background:rgba(0,0,0,.75)} .cambtn.on{color:#ffd54a}
+/* ---------- job ---------- */
+.job{display:flex;gap:16px;align-items:center}
+.thumb{width:104px;height:104px;border-radius:10px;background:var(--card2);border:1px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:40px}
+.thumb img{width:100%;height:100%;object-fit:contain}
+.jobinfo{flex:1;min-width:0}
+.jobname{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.state{font-size:20px;font-weight:600;margin:2px 0 6px}
+.bar{height:8px;background:var(--card2);border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.bar>div{height:100%;background:linear-gradient(90deg,var(--green),var(--green2));transition:width .6s;width:0}
+.stats{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:13px;color:var(--muted)}
+.stats b{color:var(--text);font-weight:600}
+.jobbtns{display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:20px;background:var(--card2);border:1px solid var(--line);font-size:12px}
+.sw{width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.15);display:inline-block;flex:none}
+/* ---------- buttons ---------- */
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:96px;font-weight:500;transition:.15s}
+.btn:hover:not(:disabled){border-color:var(--green);color:var(--green)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.primary:hover:not(:disabled){background:#00963a;color:#fff}
+.btn.danger{color:var(--red)} .btn.danger:hover:not(:disabled){border-color:var(--red);background:var(--redbg);color:var(--red)}
+.btn:disabled,.ibtn:disabled,.tile.disabled{opacity:.45;cursor:not-allowed}
+.btn.big{padding:12px 26px;font-size:16px;border-radius:10px}
+.busy{pointer-events:none;opacity:.6}
+/* ---------- temps ---------- */
+.temps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;cursor:pointer;position:relative;transition:.15s;text-align:left}
+.tile:hover:not(.disabled){border-color:var(--green)}
+.tile .lbl{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.tile .val{font-size:19px;font-weight:600;margin-top:2px}
+.tile .val small{font-size:12px;color:var(--muted);font-weight:500}
+.tile.act{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
+.tile .heat{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:#ff7a2f;display:none}
+.tile.heating .heat{display:block;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+/* ---------- control row ---------- */
+.ctlrow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.ibtn{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 4px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;transition:.15s}
+.ibtn svg{width:24px;height:24px}
+.ibtn b{font-size:13px}
+.ibtn:hover:not(:disabled){border-color:var(--green)}
+.ibtn.on{color:var(--green);border-color:var(--green);background:var(--greenbg)}
+/* ---------- movement ---------- */
+.move{display:flex;gap:22px;align-items:center;justify-content:center;position:relative;padding:4px 0}
+.pad{width:150px;height:150px;border-radius:50%;background:var(--card2);border:1px solid var(--line);position:relative;opacity:.55}
+.pad button{position:absolute;border:0;background:none;color:var(--muted);font-size:12px;width:44px;height:44px;cursor:not-allowed}
+.pad .u{top:4px;left:53px}.pad .d{bottom:4px;left:53px}.pad .l{left:4px;top:53px}.pad .r{right:4px;top:53px}
+.pad .h{left:45px;top:45px;width:60px;height:60px;border-radius:50%;background:var(--card);border:1px solid var(--line)}
+.zcol{display:flex;flex-direction:column;gap:6px}
+.zcol button{width:96px}
+.locknote{font-size:12px;color:var(--muted);background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:3px 10px;cursor:help}
+/* ---------- material station ---------- */
+.ams{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;padding:6px 2px;border-radius:10px;border:2px solid transparent}
+.slot.act{border-color:var(--green);background:var(--greenbg)}
+.slot .num{font-size:11px;color:var(--muted)}
+.slot .mat{font-weight:600;font-size:13px}
+.slot .edit{border:1px solid var(--line);background:var(--card);border-radius:6px;font-size:12px;padding:3px 10px;cursor:pointer}
+.slot .edit:hover:not(:disabled){border-color:var(--green);color:var(--green)}
+.slot .edit:disabled{opacity:.45;cursor:not-allowed}
+.amsbtns{display:flex;gap:8px;margin-top:12px}
+.amsbtns .btn{flex:1}
+.opt{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);gap:10px}
+.opt:first-child{border-top:0}
+/* switch */
+.sw2{position:relative;width:42px;height:24px;flex:none}
+.sw2 input{opacity:0;width:0;height:0}
+.sw2 span{position:absolute;inset:0;background:#c8ccd2;border-radius:12px;cursor:pointer;transition:.2s}
+.sw2 span:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.sw2 input:checked+span{background:var(--green)}
+.sw2 input:checked+span:before{transform:translateX(18px)}
+/* tooltip */
+[data-tip]{position:relative}
+[data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#1f2329;color:#fff;font-size:12px;font-weight:400;line-height:1.35;padding:7px 10px;border-radius:7px;width:max-content;max-width:240px;white-space:normal;z-index:20;text-align:center;pointer-events:none;text-transform:none;letter-spacing:0}
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal.open{display:flex}
+.dlg{background:var(--card);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:min(460px,100%);max-height:calc(100vh - 40px);overflow:auto;border:1px solid var(--line)}
+.dlg.wide{width:min(900px,100%)}
+.dlg .dh{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+.dlg .dh b{font-size:16px}
+.dlg .x{border:0;background:none;font-size:22px;cursor:pointer;color:var(--muted);line-height:1}
+.dlg .db{padding:18px 20px}
+.dlg .df{display:flex;gap:10px;justify-content:flex-end;align-items:center;padding:14px 20px;border-top:1px solid var(--line)}
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.seg button{border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:14px;cursor:pointer;text-align:left}
+.seg button b{display:block;font-size:15px}
+.seg button.on{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset;background:var(--greenbg)}
+input[type=range]{width:100%;accent-color:var(--green)}
+input[type=number],select{font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.palette{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:8px}
+.palette button{aspect-ratio:1;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.palette button.on{outline:3px solid var(--green);outline-offset:2px}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.presets button{border:1px solid var(--line);background:var(--card2);border-radius:16px;padding:4px 12px;cursor:pointer;font-size:12px}
+.presets button:hover{border-color:var(--green)}
+.zbox{display:flex;align-items:center;justify-content:center;gap:8px}
+.zbox .v{font-size:26px;font-weight:600;min-width:120px;text-align:center}
+/* ---------- send job dialog ---------- */
+.send{display:grid;grid-template-columns:320px 1fr;gap:20px}
+@media (max-width:760px){.send{grid-template-columns:1fr}}
+@media (max-width:700px){.send{grid-template-columns:1fr}}
+.plate{background:var(--card2);border:1px solid var(--line);border-radius:12px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.plate img{width:100%;height:100%;object-fit:contain}
+.plate{position:relative}
+.plate canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.plate canvas:active{cursor:grabbing}
+.plate .pvtag{position:absolute;left:8px;bottom:8px;font-size:11px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2px 8px;pointer-events:none}
+.plate .pvspin{position:absolute;right:8px;bottom:8px;font-size:11px;color:var(--muted)}
+.frow:hover{background:var(--card2)}
+.frow{border-radius:8px;padding-left:6px;padding-right:6px}
+.hint{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.45}
+.hint b{color:var(--text)}
+.frow{display:grid;grid-template-columns:1fr 24px 1.3fr;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.fil{display:flex;align-items:center;gap:10px}
+.fil .big{width:36px;height:36px;border-radius:50%;border:1px solid rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none}
+.pick{display:flex;gap:6px}
+.pick button{flex:1;border:1px solid var(--line);background:var(--card2);border-radius:9px;padding:5px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;min-width:0}
+.pick button .sw{width:22px;height:22px}
+.pick button.on{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset;background:var(--greenbg)}
+.pick button:disabled{opacity:.35;cursor:not-allowed}
+.warn{margin-top:4px;font-size:12px;color:#b26a00}
+.okmsg{margin-top:4px;font-size:12px;color:var(--green)}
+.note{background:var(--amberbg);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:#1f2329;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:.25s;z-index:60;font-size:14px;max-width:80vw;text-align:center;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#toast.err{background:var(--red)}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="printer">
+    <img src="/assets/printer.png" alt="" onerror="this.style.visibility='hidden'">
+    <div><b id="pname">FlashForge Creator 5</b><span class="pill" id="pill"><i></i><span>Connecting…</span></span></div>
+  </div>
+  <div class="sp"></div>
+  <nav class="tabs"><a class="on" href="/">Device</a><a href="/settings">Settings</a></nav>
+</div>
+
+<div class="banner" id="banner" onclick="openSend()">
+  <span style="font-size:22px">🧵</span><b id="bannertext">A print is waiting — check the filaments and press Print.</b>
+  <button class="btn primary">Review</button>
+</div>
+
+<div class="grid">
+  <div class="col">
+    <div class="cam" id="cam">
+      <img id="camimg" alt="">
+      <div class="ph" id="camph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 10l4.55-2.28A1 1 0 0121 8.62v6.76a1 1 0 01-1.45.9L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg><span id="camtext">Starting camera…</span><button class="btn" id="camretry" style="display:none" onclick="startCam()">Try again</button></div>
+      <div class="ov">
+        <span class="badge" id="livebadge" style="display:none"><span class="rec"></span>LIVE</span>
+        <span style="flex:1"></span>
+        <button class="cambtn" id="lightbtn" title="Chamber light" onclick="toggleLight()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7V17h8v-2.3A7 7 0 0012 2z"/></svg></button>
+        <button class="cambtn" title="Full screen" onclick="fullCam()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="bd">
+        <div class="job">
+          <div class="thumb" id="thumb">🖨️</div>
+          <div class="jobinfo">
+            <div class="jobname muted" id="jobname">No print running</div>
+            <div class="state" id="state">Checking the printer…</div>
+            <div class="bar" id="barwrap"><div id="bar"></div></div>
+            <div class="stats" id="stats"></div>
+          </div>
+          <div class="jobbtns">
+            <button class="btn" id="pausebtn" onclick="pauseResume()" disabled>⏸ Pause</button>
+            <button class="btn danger" id="stopbtn" onclick="stopPrint()" disabled>■ Stop</button>
+            <span data-tip="Skipping single objects isn't available on the Creator 5 over the network."><button class="btn" disabled style="width:100%">⤼ Skip</button></span>
+          </div>
+        </div>
+        <div id="jobfil"></div>
+        <div id="clearrow" style="display:none;margin-top:12px">
+          <button class="btn primary" onclick="act('clear')">✓ The plate is clear — ready for the next print</button>
+        </div>
+        <div class="muted" id="event" style="margin-top:10px;font-size:12px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card">
+      <div class="hd"><h3>Control</h3><span class="muted" id="fw" style="font-size:12px"></span></div>
+      <div class="bd">
+        <div class="temps" id="temps"></div>
+        <div class="ctlrow">
+          <button class="ibtn" id="b-speed" onclick="openSpeed()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14l4-4M3.3 17a10 10 0 1117.4 0"/></svg><b id="v-speed">100%</b>Speed</button>
+          <button class="ibtn" id="b-fan" onclick="openFans()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 12c0-3 1-7 4-7s3 4 0 6M12 12c3 0 7 1 7 4s-4 3-6 0M12 12c0 3-1 7-4 7s-3-4 0-6M12 12c-3 0-7-1-7-4s4-3 6 0"/></svg><b id="v-fan">–</b>Part fan</button>
+          <button class="ibtn" id="b-cfan" onclick="openFans()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="12" r="5"/><path d="M12 7v10M7 12h10"/></svg><b id="v-cfan">–</b>Chamber</button>
+          <button class="ibtn" id="b-light" onclick="toggleLight()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7V17h8v-2.3A7 7 0 0012 2z"/></svg><b id="v-light">–</b>Light</button>
+          <button class="ibtn" id="b-z" onclick="openZ()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4M3 12h4M17 12h4"/></svg><b id="v-z">0.00</b>Z offset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd"><h3>Move</h3><span class="locknote" title="The Creator 5's firmware doesn't accept movement or homing commands over Wi-Fi. Use the move controls on the printer's touchscreen.">🔒 Use the printer's touchscreen to move</span></div>
+      <div class="bd">
+        <div class="move">
+          <div class="pad">
+            <button class="u" disabled>▲<br>Y</button><button class="d" disabled>Y<br>▼</button>
+            <button class="l" disabled>◀ X</button><button class="r" disabled>X ▶</button>
+            <button class="h" disabled>⌂</button>
+          </div>
+          <div class="zcol" style="opacity:.55">
+            <button class="btn" disabled>▲ Bed 10</button><button class="btn" disabled>▲ Bed 1</button>
+            <button class="btn" disabled>▼ Bed 1</button><button class="btn" disabled>▼ Bed 10</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd"><h3>Material station</h3><span class="muted" style="font-size:12px" id="amsstate"></span></div>
+      <div class="bd">
+        <div class="ams" id="ams"></div>
+        <div class="amsbtns">
+          <span style="flex:1" data-tip="Load filament from the printer's touchscreen — the Creator 5 doesn't allow it over Wi-Fi."><button class="btn" disabled style="width:100%">⇩ Load</button></span>
+          <span style="flex:1" data-tip="Unload filament from the printer's touchscreen — the Creator 5 doesn't allow it over Wi-Fi."><button class="btn" disabled style="width:100%">⇧ Unload</button></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="bd" style="padding-top:6px;padding-bottom:6px">
+        <div class="opt"><span>Auto-level the bed before printing</span><label class="sw2"><input type="checkbox" id="lev" onchange="act('leveling',{on:this.checked})"><span></span></label></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="dlg" id="dlg"></div></div>
+<div id="toast"></div>
+
+<script>
+let S = {}, META = {materials: [], palette: []}, pendingSeen = null, pick = {}, levelPick = true;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const t = v => (v == null || v === '') ? '–' : Math.round(+v);
+function dur(s){ s = +s || 0; const h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60); return h ? h + 'h ' + m + 'm' : m + 'm'; }
+function eta(s){ const d = new Date(Date.now() + (+s || 0) * 1000); return d.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}); }
+function colourName(hex){ const p = META.palette.find(x => x[1].toUpperCase() === String(hex).toUpperCase()); return p ? p[0] : hex; }
+function light(hex){ hex = String(hex || '#FFFFFF').replace('#',''); const r = parseInt(hex.substr(0,2),16), g = parseInt(hex.substr(2,2),16), b = parseInt(hex.substr(4,2),16); return (r*299 + g*587 + b*114) / 1000 > 150; }
+
+function toast(msg, err){
+  const el = $('toast'); el.textContent = msg; el.className = 'show' + (err ? ' err' : '');
+  clearTimeout(el._t); el._t = setTimeout(() => el.className = '', err ? 5000 : 2600);
+}
+
+async function act(name, args, btn){
+  if (btn) btn.classList.add('busy');
+  try {
+    const r = await fetch('/action/' + name, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(args || {})});
+    const j = await r.json();
+    if (j.ok) toast(j.message || 'Done'); else toast(j.error || 'That didn\'t work', true);
+    return j.ok;
+  } catch (e) { toast('The bridge isn\'t responding', true); return false; }
+  finally { if (btn) btn.classList.remove('busy'); refresh(); }
+}
+
+/* ---------- camera ----------
+   Frames come one at a time from /camera/frame (the bridge keeps a single
+   connection to the printer's camera). This works in every web view, including
+   Bambu Studio's Device tab, unlike an endless MJPEG <img>. */
+let camGen = 0, camSeq = 0, camUrl = null, camRunning = false, camLast = 0;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function camState(live, text, retry){
+  $('livebadge').style.display = live ? '' : 'none';
+  $('camph').style.display = live ? 'none' : '';
+  if (text) $('camtext').textContent = text;
+  $('camretry').style.display = retry ? '' : 'none';
+}
+async function camLoop(gen){
+  let fails = 0;
+  camRunning = true;
+  while (gen === camGen) {
+    try {
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
+      const r = await fetch('/camera/frame?after=' + camSeq, {cache: 'no-store', signal: ctl.signal});
+      clearTimeout(t);
+      if (!r.ok) throw new Error(await r.text());
+      camSeq = +r.headers.get('X-Frame-Seq') || camSeq + 1;
+      const url = URL.createObjectURL(await r.blob());
+      if (gen !== camGen) { URL.revokeObjectURL(url); break; }
+      await new Promise(res => { const im = $('camimg'); im.onload = im.onerror = res; im.src = url; });
+      if (camUrl) URL.revokeObjectURL(camUrl);
+      camUrl = url; camLast = Date.now(); fails = 0;
+      camState(true);
+      await sleep(60);
+    } catch (e) {
+      if (gen !== camGen) break;
+      fails++;
+      camState(false, fails < 4 ? 'Connecting to the camera…' : 'Camera unavailable — still trying', fails >= 4);
+      await sleep(fails < 4 ? 1500 : 5000);
+    }
+  }
+  if (gen === camGen) camRunning = false;
+}
+function startCam(){ camGen++; camSeq = 0; if (!camLast) camState(false, 'Starting camera…'); camLoop(camGen); }
+function stopCam(){ camGen++; camRunning = false; $('livebadge').style.display = 'none'; }
+// Restart whenever the page becomes visible again, and if frames ever stall.
+document.addEventListener('visibilitychange', () => document.hidden ? stopCam() : startCam());
+window.addEventListener('pageshow', () => startCam());
+window.addEventListener('focus', () => { if (!camRunning || Date.now() - camLast > 10000) startCam(); });
+setInterval(() => { if (!document.hidden && camRunning && camLast && Date.now() - camLast > 15000) startCam(); }, 5000);
+function fullCam(){ const c = $('cam'); (c.requestFullscreen || c.webkitRequestFullscreen || function(){}).call(c); }
+
+/* ---------- render ---------- */
+function render(){
+  const s = S;
+  const pill = $('pill');
+  pill.className = 'pill ' + (s.online ? 'on' : 'off');
+  pill.lastElementChild.textContent = s.online ? ((s.message || '').replace(/[!…]/g,'') + ' · ' + (s.ip || '')) : (s.configured === false ? 'Not set up' : 'Offline');
+  $('fw').textContent = s.firmware ? 'Firmware ' + s.firmware : '';
+  $('lev').checked = !!s.leveling;
+
+  // job card
+  const active = !!s.active, paused = ['paused','pause','pausing'].includes(s.state);
+  $('state').textContent = (s.emoji ? s.emoji + ' ' : '') + (s.message || '');
+  $('jobname').textContent = s.file || (s.online ? 'No print running' : (s.error || ''));
+  $('barwrap').style.visibility = s.progress != null ? 'visible' : 'hidden';
+  $('bar').style.width = (s.progress || 0) + '%';
+  const st = [];
+  if (s.progress != null) st.push('<b>' + Math.round(s.progress) + '%</b>');
+  if (s.layers) st.push('Layer <b>' + (s.layer || 0) + '/' + s.layers + '</b>');
+  if (active && s.remaining) st.push('<b>' + dur(s.remaining) + '</b> left', 'Done ~<b>' + eta(s.remaining) + '</b>');
+  $('stats').innerHTML = st.join('<span>·</span>');
+  const pb = $('pausebtn');
+  pb.disabled = !active; pb.textContent = paused ? '▶ Resume' : '⏸ Pause';
+  pb.className = paused ? 'btn primary' : 'btn';
+  $('stopbtn').disabled = !active;
+  $('clearrow').style.display = ['completed','finished','cancel'].includes(s.state) ? '' : 'none';
+  const th = $('thumb');
+  const want = s.file ? '/thumb/current?f=' + encodeURIComponent(s.file) : '';
+  if (th.dataset.src !== want || (!want && th.dataset.online !== String(!!s.online))) {
+    th.dataset.src = want; th.dataset.online = String(!!s.online);
+    th.innerHTML = want ? '<img src="' + want + '" onerror="this.parentNode.textContent=\'🖨️\'">' : (s.online ? '😊' : '😴');
+  }
+  const jf = s.job_filaments;
+  $('jobfil').innerHTML = jf && jf.length ? '<div class="chips">' + jf.map(f =>
+      '<span class="chip"><span class="sw" style="background:' + esc(f.colour) + '"></span>Filament ' + (f.tool + 1) +
+      ' → <b>Slot ' + f.slot + '</b></span>').join('') + '</div>' : '';
+  $('event').textContent = s.event || '';
+
+  // temps
+  const tiles = [];
+  const slots = s.slots || [];
+  for (let i = 0; i < 4; i++) {
+    const cur = (s.nozzles || [])[i], tgt = (s.nozzle_targets || [])[i];
+    const sl = slots[i];
+    tiles.push('<button class="tile' + (s.active_slot === i + 1 ? ' act' : '') + (tgt > 0 && Math.abs(cur - tgt) > 3 ? ' heating' : '') +
+      '" onclick="openTemp(\'nozzle\',' + i + ')"' + (s.online ? '' : ' disabled') + '><span class="heat"></span><div class="lbl">' +
+      (sl && sl.loaded ? '<span class="sw" style="width:12px;height:12px;background:' + esc(sl.colour) + '"></span>' : '') +
+      'Nozzle ' + (i + 1) + '</div><div class="val">' + t(cur) + '°<small> / ' + t(tgt) + '°</small></div></button>');
+  }
+  tiles.push('<button class="tile' + (s.bed_target > 0 && Math.abs(s.bed - s.bed_target) > 2 ? ' heating' : '') +
+    '" onclick="openTemp(\'bed\')"' + (s.online ? '' : ' disabled') + '><span class="heat"></span><div class="lbl">▭ Bed</div><div class="val">' + t(s.bed) + '°<small> / ' + t(s.bed_target) + '°</small></div></button>');
+  tiles.push(s.chamber != null
+    ? '<div class="tile disabled"><div class="lbl">◫ Chamber</div><div class="val">' + t(s.chamber) + '°</div></div>'
+    : '<div class="tile disabled" data-tip="The Creator 5 (non-Pro) has no chamber heater or sensor."><div class="lbl">◫ Chamber</div><div class="val">–</div></div>');
+  $('temps').innerHTML = tiles.join('');
+
+  $('v-speed').textContent = (s.speed || 100) + '%';
+  $('b-speed').disabled = !active;
+  $('b-speed').title = active ? 'Change print speed' : 'Speed can be changed while printing';
+  $('v-fan').textContent = s.cooling_fan != null ? s.cooling_fan + '%' : '–';
+  $('v-cfan').textContent = s.chamber_fan != null ? s.chamber_fan + '%' : '–';
+  $('v-light').textContent = s.light ? 'On' : 'Off';
+  $('b-light').classList.toggle('on', !!s.light);
+  $('lightbtn').classList.toggle('on', !!s.light);
+  $('v-z').textContent = (s.zoffset >= 0 ? '+' : '') + (s.zoffset || 0).toFixed(2);
+  ['b-fan','b-cfan','b-light','b-z'].forEach(id => $(id).disabled = !s.online);
+
+  // material station
+  $('amsstate').textContent = s.loading_slot ? 'Loading slot ' + s.loading_slot + '…' : (s.active_slot ? 'Using slot ' + s.active_slot : '');
+  $('ams').innerHTML = slots.map(x => {
+    const lockTip = s.idle ? '' : ' title="Slots can be edited when the printer is idle"';
+    return '<div class="slot' + (s.active_slot === x.slot ? ' act' : '') + '">' + spool(x) +
+      '<div class="mat">' + (x.loaded ? esc(x.material || '?') : '<span class="muted">Empty</span>') + '</div>' +
+      '<div class="num">' + (x.loaded ? esc(colourName(x.colour)) : 'Slot ' + x.slot) + '</div>' +
+      '<button class="edit" onclick="openSlot(' + x.slot + ')"' + (s.idle && x.loaded ? '' : ' disabled') + lockTip + '>✎ Edit</button></div>';
+  }).join('') || '<div class="muted">No material station info</div>';
+
+  // pending job
+  const p = s.pending;
+  $('banner').style.display = p ? 'flex' : 'none';
+  if (p) {
+    $('bannertext').textContent = '“' + p.name + '” is waiting — check which spool each colour uses, then press Print.';
+    if (pendingSeen !== p.id) { pendingSeen = p.id; pick = {}; levelPick = !!s.leveling; openSend(); }
+    else if ($('dlg').dataset.kind === 'send') renderSend();
+  } else if ($('dlg').dataset.kind === 'send' && !sending) closeModal();
+}
+
+function spool(x){
+  const c = x.loaded ? x.colour : 'transparent';
+  const stroke = x.loaded ? 'rgba(0,0,0,.25)' : 'currentColor';
+  return '<svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="25" fill="' + esc(c) + '" stroke="' + stroke + '" stroke-width="1.5"' +
+    (x.loaded ? '' : ' stroke-dasharray="4 3" opacity=".5"') + '/>' +
+    (x.loaded ? '<circle cx="27" cy="27" r="18" fill="none" stroke="rgba(0,0,0,.10)"/><circle cx="27" cy="27" r="12" fill="none" stroke="rgba(0,0,0,.08)"/>' : '') +
+    '<circle cx="27" cy="27" r="8" fill="var(--card)" stroke="' + stroke + '"/><text x="27" y="31" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">' + x.slot + '</text></svg>';
+}
+
+/* ---------- modals ---------- */
+function modal(kind, title, body, foot, wide){
+  const d = $('dlg'); d.dataset.kind = kind; d.className = 'dlg' + (wide ? ' wide' : '');
+  d.innerHTML = '<div class="dh"><b>' + title + '</b><button class="x" onclick="closeModal()">×</button></div><div class="db">' + body + '</div>' + (foot ? '<div class="df">' + foot + '</div>' : '');
+  $('modal').classList.add('open');
+}
+function closeModal(){ $('modal').classList.remove('open'); $('dlg').dataset.kind = ''; }
+
+async function pauseResume(){
+  const paused = ['paused','pause','pausing'].includes(S.state);
+  await act(paused ? 'resume' : 'pause', {}, $('pausebtn'));
+}
+function stopPrint(){
+  modal('stop', 'Stop printing?', '<p>The print will be cancelled and can\'t be resumed.</p>',
+    '<button class="btn" onclick="closeModal()">Keep printing</button><button class="btn danger" onclick="closeModal();act(\'cancel\')">■ Stop print</button>');
+}
+function toggleLight(){ act('light', {on: !S.light}); }
+
+function openSpeed(){
+  const modes = [[50,'Silent','Quieter, slower'],[100,'Standard','Normal speed'],[125,'Sport','A bit faster'],[150,'Ludicrous','Fastest, may lose quality']];
+  modal('speed', 'Print speed', '<div class="seg">' + modes.map(m =>
+    '<button class="' + ((S.speed || 100) === m[0] ? 'on' : '') + '" onclick="closeModal();act(\'speed\',{percent:' + m[0] + '})"><b>' + m[1] + ' · ' + m[0] + '%</b><span class="muted">' + m[2] + '</span></button>').join('') + '</div>');
+}
+
+function openFans(){
+  const row = (id, label, v, tip) => '<div style="margin-bottom:18px"><div style="display:flex;justify-content:space-between"><b>' + label + '</b><span id="' + id + 'v">' + v + '%</span></div>' +
+    '<input type="range" min="0" max="100" step="5" value="' + v + '" id="' + id + '" oninput="$(\'' + id + 'v\').textContent=this.value+\'%\'"><div class="muted" style="font-size:12px">' + tip + '</div></div>';
+  modal('fans', 'Fans',
+    row('fc', 'Part cooling fan', S.cooling_fan || 0, 'The sliced file also sets this fan layer by layer, so it may change again.') +
+    row('fch', 'Chamber fan', S.chamber_fan || 0, 'The printer also manages this fan itself (e.g. for ABS/ASA).'),
+    '<button class="btn" onclick="closeModal()">Close</button><button class="btn primary" onclick="applyFans()">Apply</button>');
+}
+async function applyFans(){
+  const a = +$('fc').value, b = +$('fch').value; closeModal();
+  if (a !== (S.cooling_fan || 0)) await act('fan', {fan: 'cooling', percent: a});
+  if (b !== (S.chamber_fan || 0)) await act('fan', {fan: 'chamber', percent: b});
+}
+
+let zv = 0;
+function showZ(){ $('zv').textContent = (zv >= 0 ? '+' : '') + zv.toFixed(2) + ' mm'; }
+function openZ(){
+  zv = S.zoffset || 0;
+  const b = d => '<button class="btn" style="min-width:64px" onclick="zv=Math.max(-1,Math.min(1,Math.round((zv+(' + d + '))*100)/100));showZ()">' + (d > 0 ? '+' : '') + d + '</button>';
+  modal('z', 'Z offset (babystep)',
+    '<div class="zbox">' + b(-0.05) + b(-0.01) + '<span class="v" id="zv"></span>' + b(0.01) + b(0.05) + '</div>' +
+    '<p class="muted" style="text-align:center;font-size:12px;margin-top:14px">Negative = nozzle closer to the bed (squishier first layer).</p>',
+    '<button class="btn" onclick="zv=0;showZ()">Reset</button><span style="flex:1"></span><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="closeModal();act(\'zoffset\',{value:zv})">Apply</button>');
+  showZ();
+}
+
+function openTemp(kind, i){
+  const cur = kind === 'bed' ? S.bed_target : (S.nozzle_targets || [])[i];
+  const presets = kind === 'bed' ? [[0,'Off'],[55,'PLA 55°'],[65,'PLA 65°'],[80,'PETG 80°'],[100,'ABS 100°']]
+                                 : [[0,'Off'],[210,'PLA 210°'],[240,'PETG 240°'],[260,'ABS 260°']];
+  const max = kind === 'bed' ? 110 : 300;
+  modal('temp', kind === 'bed' ? 'Bed temperature' : 'Nozzle ' + (i + 1) + ' temperature',
+    '<label class="muted">Target (°C)</label><input type="number" id="tv" min="0" max="' + max + '" value="' + (cur || 0) + '">' +
+    '<div class="presets">' + presets.map(p => '<button onclick="$(\'tv\').value=' + p[0] + '">' + p[1] + '</button>').join('') + '</div>' +
+    (S.active ? '<div class="note">⚠️ A print is running — changing temperatures now affects the print.</div>' : ''),
+    '<button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="setTemp(\'' + kind + '\',' + (i || 0) + ')">Set</button>');
+  setTimeout(() => $('tv') && $('tv').select(), 50);
+}
+function setTemp(kind, i){ const v = +$('tv').value; closeModal(); act('temp', {target: kind, index: i, value: v}); }
+
+let slotPick = {};
+function openSlot(n){
+  const x = (S.slots || []).find(s => s.slot === n) || {};
+  slotPick = {slot: n, material: META.materials.includes(x.material) ? x.material : 'PLA', colour: x.colour || '#FFFFFF'};
+  modal('slot', 'Slot ' + n + ' filament',
+    '<label class="muted">Material</label><select id="smat" onchange="slotPick.material=this.value">' +
+      META.materials.map(m => '<option' + (m === slotPick.material ? ' selected' : '') + '>' + esc(m) + '</option>').join('') + '</select>' +
+    '<div class="muted" style="margin-top:14px">Colour: <b id="scn" style="color:var(--text)">' + esc(colourName(slotPick.colour)) + '</b></div>' +
+    '<div class="palette" id="pal">' + META.palette.map(p => '<button title="' + esc(p[0]) + '" style="background:' + p[1] + '" data-c="' + p[1] + '"' +
+      (p[1].toUpperCase() === slotPick.colour.toUpperCase() ? ' class="on"' : '') + ' onclick="pickColour(this)"></button>').join('') + '</div>' +
+    '<p class="muted" style="font-size:12px;margin-top:14px">This tells the printer what is loaded in the slot; it doesn\'t move any filament.</p>',
+    '<button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="closeModal();act(\'slot\',slotPick)">Save</button>');
+}
+function pickColour(b){ document.querySelectorAll('#pal button').forEach(x => x.classList.remove('on')); b.classList.add('on'); slotPick.colour = b.dataset.c; $('scn').textContent = colourName(b.dataset.c); }
+
+/* ---------- send print job (filament mapping) ---------- */
+let sending = false;
+function openSend(){ if (!S.pending) return; modal('send', 'Send print job', '', '', true); renderSend(); }
+function renderSend(){
+  const p = S.pending, d = $('dlg');
+  if (!p || sending) return;
+  const slots = S.slots || [];
+  const fils = p.filaments.map(f => {
+    const chosen = pick[f.tool] || f.slot;
+    const sl = slots.find(x => x.slot === chosen) || {};
+    let msg;
+    if (!sl.loaded) msg = '<div class="warn">⚠️ Head ' + chosen + ' has no filament — load slot ' + chosen + ' or pick another head.</div>';
+    else if (!sameMat(f.type, sl.material)) msg = '<div class="warn">⚠️ The model wants ' + esc(f.type) + ' but head ' + chosen + ' has ' + esc(sl.material) + '.</div>';
+    else if (cdist(f.colour, sl.colour) > 90) msg = '<div class="warn">🎨 Different colour — this part will print in ' + esc(colourName(sl.colour)) + '.</div>';
+    else msg = '<div class="okmsg">✓ Good match</div>';
+    return '<div class="frow" onmouseenter="pvHi=' + f.tool + ';drawPreview()" onmouseleave="pvHi=null;drawPreview()"><div class="fil"><div class="big" style="background:' + esc(f.colour) + ';color:' + (light(f.colour) ? '#000' : '#fff') + '">' + (f.tool + 1) + '</div>' +
+      '<div><b>' + esc(f.type) + '</b><div class="muted" style="font-size:12px">Filament ' + (f.tool + 1) + (f.grams ? ' · ' + f.grams + ' g' : '') + '</div></div></div>' +
+      '<div style="text-align:center;color:var(--muted)">→</div>' +
+      '<div><div class="pick">' + [1,2,3,4].map(n => { const s2 = slots.find(x => x.slot === n) || {};
+        return '<button class="' + (n === chosen ? 'on' : '') + '" onclick="pick[' + f.tool + ']=' + n + ';renderSend()"' + (s2.loaded ? '' : ' disabled') + ' title="' + esc('Head ' + n + ' / slot ' + n + ': ' + (s2.loaded ? s2.material + ' · ' + colourName(s2.colour) : 'empty')) + '">' +
+          '<span class="sw" style="background:' + (s2.loaded ? esc(s2.colour) : 'transparent') + (s2.loaded ? '' : ';border-style:dashed') + '"></span>Head ' + n + '</button>'; }).join('') +
+      '</div>' + msg + '</div></div>';
+  }).join('');
+  const busy = !!S.active || !S.online;
+  const blocked = p.filaments.some(f => { const sl = slots.find(x => x.slot === (pick[f.tool] || f.slot)); return sl && !sl.loaded; });
+  const grams = p.filaments.reduce((a, f) => a + (f.grams || 0), 0);
+  d.querySelector('.db').innerHTML =
+    '<div class="send"><div><div class="plate">' + (p.has_thumb ? '<img id="pvimg" src="/thumb/pending?id=' + p.id + '">' : '<span id="pvimg" style="font-size:48px">🧩</span>') +
+      '<canvas id="pvc" style="display:none"></canvas>' +
+      '<span class="pvtag" id="pvtag" style="display:none">Colours = print heads · drag to turn</span>' +
+      (PV && PV.id === p.id ? '' : '<span class="pvspin" id="pvspin">Building 3D view…</span>') + '</div>' +
+      '<div style="margin-top:10px;font-weight:600;word-break:break-all">' + esc(p.name) + '</div>' +
+      '<div class="muted" style="font-size:13px">' + [p.seconds ? '⏱ ' + dur(p.seconds) : '', grams ? '⚖️ ' + grams.toFixed(1) + ' g' : ''].filter(Boolean).join(' · ') + '</div>' +
+      '<div class="opt" style="margin-top:12px"><span>Level the bed first</span><label class="sw2"><input type="checkbox" ' + (levelPick ? 'checked' : '') + ' onchange="levelPick=this.checked"><span></span></label></div></div>' +
+    '<div><div class="muted" style="margin-bottom:4px">Pick the print head for each colour. The 3D view shows which head prints each part.</div>' + fils +
+      '<div class="hint">Want one <b>part</b> on a different head? In Bambu Studio\'s <b>Prepare</b> tab, right-click the part → <b>Change filament</b> (filament 1–4 = head 1–4), or select it and press <b>1–4</b>. Then slice and print again.</div>' +
+      (busy ? '<div class="note">' + (S.online ? '⏳ The printer is busy. This job will wait here — press Print when it\'s finished.' : '😴 The printer is offline.') + '</div>' : '') +
+    '</div></div>';
+  let f = d.querySelector('.df');
+  if (!f) { f = document.createElement('div'); f.className = 'df'; d.appendChild(f); }
+  f.innerHTML = '<button class="btn danger" onclick="discardJob()">Cancel job</button><span style="flex:1"></span><button class="btn" onclick="closeModal()">Later</button>' +
+    '<button class="btn primary big" id="gobtn" onclick="startJob()"' + (busy || blocked ? ' disabled' : '') + '>▶ Print</button>';
+  if (PV && PV.id === p.id) drawPreview(); else loadPreview(p.id);
+}
+
+/* ---------- 3D head preview ----------
+   The bridge turns the G-code into small voxels tagged with the tool that prints
+   them; they're drawn here in the colour of the head each filament is mapped to. */
+let PV = null, pvLoading = null, pvYaw = -0.7, pvPitch = 0.62, pvHi = null, pvOrder = null, pvKey = '';
+async function loadPreview(id){
+  if (pvLoading === id) return;
+  pvLoading = id;
+  for (let i = 0; i < 120 && S.pending && S.pending.id === id; i++) {
+    try {
+      const r = await fetch('/job/preview?id=' + id, {cache: 'no-store'});
+      if (r.status === 200) {
+        const j = await r.json();
+        if (j.cells) { PV = j; PV.id = id; pvOrder = null; drawPreview(); }
+        else { const sp = $('pvspin'); if (sp) sp.remove(); }
+        break;
+      }
+      if (r.status === 404) break;
+    } catch (e) {}
+    await sleep(600);
+  }
+  pvLoading = null;
+}
+function headColour(tool){
+  const p = S.pending; if (!p) return '#999';
+  const f = p.filaments.find(x => x.tool === tool);
+  if (!f) return '#9a9a9a';
+  const sl = (S.slots || []).find(x => x.slot === (pick[tool] || f.slot));
+  return sl && sl.loaded ? sl.colour : f.colour;
+}
+function shade(hex, k){
+  const h = String(hex).replace('#',''); const c = [0,2,4].map(i => parseInt(h.substr(i,2),16) || 0);
+  return 'rgb(' + c.map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join(',') + ')';
+}
+function drawPreview(){
+  const cv = $('pvc'); if (!cv || !PV || !S.pending || PV.id !== S.pending.id) return;
+  cv.style.display = ''; const im = $('pvimg'); if (im) im.style.display = 'none';
+  const sp = $('pvspin'); if (sp) sp.remove(); $('pvtag').style.display = '';
+  if (!cv.dataset.bound) bindPreview(cv);
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (!W || !H) return;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const c = PV.cells, n = c.length / 4, [sx, sy] = PV.size;
+  const cy = Math.cos(pvYaw), syw = Math.sin(pvYaw), cp = Math.cos(pvPitch), spi = Math.sin(pvPitch);
+  const X = new Float32Array(n), Y = new Float32Array(n), D = new Float32Array(n);
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (let i = 0; i < n; i++) {
+    const x = c[4*i] - sx / 2 + .5, y = -(c[4*i+1] - sy / 2 + .5), z = c[4*i+2] + .5;
+    const rx = x * cy - y * syw, ry = x * syw + y * cy;
+    X[i] = rx; Y[i] = ry * spi - z * cp; D[i] = ry * cp + z * spi;
+    if (X[i] < x0) x0 = X[i]; if (X[i] > x1) x1 = X[i]; if (Y[i] < y0) y0 = Y[i]; if (Y[i] > y1) y1 = Y[i];
+  }
+  const key = pvYaw.toFixed(3) + pvPitch.toFixed(3) + PV.id;
+  if (!pvOrder || pvKey !== key) { pvOrder = Array.from({length: n}, (_, i) => i).sort((a, b) => D[a] - D[b]); pvKey = key; }
+  const s = Math.min((W - 24) / (x1 - x0 + 1), (H - 24) / (y1 - y0 + 1));
+  const ox = W / 2 - (x0 + x1) / 2 * s, oy = H / 2 - (y0 + y1) / 2 * s, size = Math.max(1.6, s * 1.3);
+  const cols = {};
+  for (const i of pvOrder) {
+    const f = c[4*i+3], t = f & 15, top = f & 16;
+    const dim = pvHi !== null && t !== pvHi;
+    const k2 = (dim ? 'd' : '') + t + (top ? 't' : '');
+    if (!cols[k2]) { const base = dim ? '#9a9a9a' : headColour(t); cols[k2] = shade(base, top ? 1.0 : 0.74); }
+    g.globalAlpha = dim ? 0.18 : 1;
+    g.fillStyle = cols[k2];
+    g.fillRect(ox + X[i] * s - size / 2, oy + Y[i] * s - size / 2, size, size);
+  }
+  g.globalAlpha = 1;
+}
+function bindPreview(cv){
+  cv.dataset.bound = 1;
+  let drag = null;
+  cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return;
+    pvYaw += (e.clientX - drag[0]) * 0.012;
+    pvPitch = Math.max(0.12, Math.min(1.45, pvPitch + (e.clientY - drag[1]) * 0.008));
+    drag = [e.clientX, e.clientY];
+    requestAnimationFrame(drawPreview);
+  });
+  cv.addEventListener('pointerup', () => drag = null);
+}
+function cdist(a, b){
+  const h = x => { x = String(x || '#FFFFFF').replace('#',''); return [0,2,4].map(i => parseInt(x.substr(i,2),16) || 0); };
+  const [r1,g1,b1] = h(a), [r2,g2,b2] = h(b), rm = (r1 + r2) / 2;
+  return Math.sqrt((512 + rm) * (r1 - r2) ** 2 / 256 + 4 * (g1 - g2) ** 2 + (767 - rm) * (b1 - b2) ** 2 / 256);
+}
+function sameMat(a, b){ a = (a || '').toUpperCase(); b = (b || '').toUpperCase(); if (!a || !b) return true;
+  return a === b || a.split('-')[0] === b.split('-')[0] || ((a + b).includes('SILK') && (a + b).includes('PLA')); }
+async function startJob(){
+  const p = S.pending; if (!p) return;
+  const btn = $('gobtn'); btn.disabled = true; btn.textContent = 'Sending…'; sending = true;
+  const mapping = {}; p.filaments.forEach(f => mapping[f.tool] = pick[f.tool] || f.slot);
+  try {
+    const r = await fetch('/job/start', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id: p.id, mapping, leveling: levelPick})});
+    const j = await r.json();
+    sending = false;
+    if (j.ok) { closeModal(); toast('🎉 ' + j.message); } else { toast(j.error, true); renderSend(); }
+  } catch (e) { sending = false; toast('The bridge isn\'t responding', true); renderSend(); }
+  refresh();
+}
+async function discardJob(){
+  const p = S.pending; if (!p) return;
+  await fetch('/job/discard', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id: p.id})});
+  closeModal(); toast('Print cancelled'); refresh();
+}
+
+/* ---------- loop ---------- */
+async function refresh(){
+  try { S = await (await fetch('/status.json', {cache: 'no-store'})).json(); }
+  catch (e) { S = {online: false, configured: true, message: 'Bridge not responding', emoji: '⚠️'}; }
+  render();
+}
+(async () => {
+  try { META = await (await fetch('/meta.json')).json(); } catch (e) {}
+  startCam(); await refresh();
+  if (location.search.includes('confirm=1') && !S.pending) toast('No print is waiting right now.');
+  setInterval(refresh, 2000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Per-computer settings: printer check code + API key. Never commit.
+config.json
+config.json.*
+printer.json
+bridge.log
+__pycache__/
+*.pyc
+.DS_Store

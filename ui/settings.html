@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · FlashForge Creator 5</title>
+<link rel="icon" href="/assets/printer.png">
+<style>
+:root{
+  --bg:#f2f3f5; --card:#fff; --card2:#f7f8fa; --line:#e4e6ea; --text:#1f2329; --muted:#7a8089;
+  --green:#00ae42; --greenbg:#e6f7ec; --red:#e5484d; --redbg:#fdecec; --amberbg:#fff5e1;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.04); --r:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#232326; --card:#2d2d31; --card2:#36363b; --line:#424248; --text:#e8e8ea; --muted:#9a9aa2;
+    --greenbg:#1d3a28; --redbg:#4a2427; --amberbg:#4a3a1c; --shadow:0 1px 3px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--green)}
+.muted{color:var(--muted)}
+.top{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.printer{display:flex;align-items:center;gap:12px;padding:4px 14px 4px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card2);min-width:280px}
+.printer img{width:46px;height:46px;object-fit:contain;border-radius:8px;background:#fff}
+.printer b{display:block;font-size:15px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.pill i{width:8px;height:8px;border-radius:50%;background:#aaa;display:inline-block}
+.pill.on i{background:var(--green);box-shadow:0 0 0 3px var(--greenbg)}
+.pill.off i{background:var(--red)}
+.sp{flex:1}
+.linkbtn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 12px;cursor:pointer;text-decoration:none;color:var(--text);display:inline-flex;gap:6px;align-items:center}
+.linkbtn:hover{border-color:var(--green)}
+.tabs{display:flex;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:3px}
+.tabs a{padding:5px 14px;border-radius:7px;text-decoration:none;color:var(--muted);font-weight:500}
+.tabs a.on{background:var(--card);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.wrap{max-width:780px;margin:0 auto;padding:18px 18px 60px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:22px;margin:4px 2px 0}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--line)}
+.card .hd{display:flex;align-items:center;gap:10px;padding:14px 18px 0}
+.card .hd h3{margin:0;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;flex:1}
+.card .bd{padding:10px 18px 18px}
+.row{display:flex;align-items:center;gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .lab{flex:1;min-width:0}
+.row .lab>b{display:block;font-weight:600}
+.row .lab>span{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-top:6px}
+.fields .full{grid-column:1/-1}
+@media (max-width:640px){.fields{grid-template-columns:1fr} .printer{min-width:0}}
+.field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:5px}
+.field label em{font-style:normal;font-weight:400;color:var(--muted)}
+.inp{display:flex;align-items:center;border:1px solid var(--line);background:var(--card2);border-radius:9px;overflow:hidden}
+.inp:focus-within{border-color:var(--green);box-shadow:0 0 0 3px var(--greenbg)}
+.inp input{flex:1;min-width:0;border:0;background:none;padding:9px 11px;outline:none}
+.inp button{border:0;background:none;cursor:pointer;color:var(--muted);padding:0 11px;font-size:13px}
+.inp button:hover{color:var(--text)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:8px 16px;cursor:pointer;font-weight:500;text-decoration:none;color:var(--text);display:inline-flex;align-items:center;gap:7px}
+.btn:hover{border-color:var(--green)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.5;cursor:default}
+.actions{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+/* switch */
+.sw{position:relative;width:44px;height:26px;flex:none}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw span{position:absolute;inset:0;border-radius:13px;background:var(--line);transition:.18s;cursor:pointer}
+.sw span:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.18s}
+.sw input:checked+span{background:var(--green)}
+.sw input:checked+span:after{transform:translateX(18px)}
+.sw input:focus-visible+span{box-shadow:0 0 0 3px var(--greenbg)}
+/* segmented */
+.seg{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.seg label{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:11px 13px;cursor:pointer;background:var(--card2)}
+.seg label:hover{border-color:var(--green)}
+.seg input{accent-color:var(--green);margin:3px 0 0}
+.seg label:has(input:checked){border-color:var(--green);background:var(--greenbg)}
+.seg b{display:block;font-weight:600}
+.seg span{display:block;color:var(--muted);font-size:12.5px}
+.note{padding:11px 14px;border-radius:10px;display:flex;gap:10px;align-items:center;font-weight:500}
+.note.ok{background:var(--greenbg);border:1px solid var(--green)}
+.note.err{background:var(--redbg);border:1px solid var(--red)}
+.status{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:10px;background:var(--card2);border:1px solid var(--line)}
+.status .big{font-size:26px}
+.status b{display:block}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:9px 18px;align-items:center}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;display:flex;gap:8px;align-items:center;min-width:0}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:3px 9px;cursor:pointer;font-size:12px}
+.mini:hover{border-color:var(--green)}
+.steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
+@media (max-width:640px){.steps{grid-template-columns:1fr}}
+.os{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card2);min-width:0}
+.os h4{margin:0 0 6px;font-size:14px}
+.os ol{margin:0;padding-left:18px;color:var(--text)}
+.os li{margin:4px 0}
+.cmd{display:flex;gap:6px;align-items:center;margin:6px 0 4px;min-width:0}
+.cmd code{flex:1;min-width:0;display:block;background:var(--card)}
+.warn{background:var(--amberbg);border-radius:10px;padding:10px 13px;font-size:13px;margin-top:12px}
+.heads{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+.heads div{flex:1;min-width:120px;display:flex;gap:9px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card2);font-size:12.5px}
+.heads i{width:24px;height:24px;border-radius:50%;border:1px solid rgba(0,0,0,.15);flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:11px}
+.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:6px}
+.finder{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-top:14px}
+.found{flex-basis:100%;display:flex;flex-direction:column;gap:8px}
+.found:empty{display:none}
+.found button{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:9px 12px;cursor:pointer}
+.found button:hover,.found button.on{border-color:var(--green);background:var(--greenbg)}
+.found img{width:34px;height:34px;object-fit:contain;background:#fff;border-radius:7px}
+.found b{display:block}
+.found span{color:var(--muted);font-size:12.5px}
+.spin{display:inline-block;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="printer">
+    <img src="/assets/printer.png" alt="" onerror="this.style.visibility='hidden'">
+    <div><b>FlashForge Creator 5</b><span class="pill" id="pill"><i></i><span>Checking…</span></span></div>
+  </div>
+  <div class="sp"></div>
+  <nav class="tabs"><a href="/">Device</a><a class="on" href="/settings">Settings</a></nav>
+</div>
+
+<form class="wrap" method="post" action="/settings" autocomplete="off">
+  <h1>Settings</h1>
+  {{note}}
+
+  <section class="card">
+    <div class="hd"><h3>Printer connection</h3></div>
+    <div class="bd">
+      <div class="status" id="status"><span class="big">⏳</span><div><b>Checking the printer…</b><span class="muted"></span></div></div>
+      <div class="finder" id="finder">
+        <button type="button" class="btn" id="findBtn" onclick="findPrinters()">🔍 Find my printer</button>
+        <span class="muted" id="findMsg">Searches your home network for FlashForge printers.</span>
+        <div class="found" id="found"></div>
+      </div>
+      <div class="fields" style="margin-top:14px">
+        <div class="field"><label for="ip">IP address</label>
+          <div class="inp"><input id="ip" name="printer_ip" value="{{ip}}" placeholder="192.168.1.50" inputmode="decimal" spellcheck="false"></div></div>
+        <div class="field"><label for="serial">Serial number</label>
+          <div class="inp"><input id="serial" name="serial" value="{{serial}}" placeholder="SNMV…" spellcheck="false"></div></div>
+        <div class="field full"><label for="code">Check code <em>{{code_hint}}</em></label>
+          <div class="inp"><input id="code" type="password" name="check_code" placeholder="{{code_placeholder}}" spellcheck="false">
+            <button type="button" onclick="const c=document.getElementById('code');c.type=c.type==='password'?'text':'password';this.textContent=c.type==='password'?'Show':'Hide'">Show</button></div></div>
+      </div>
+      <p class="muted" style="margin:12px 0 0">On the printer's screen: <b>Settings → Network</b> → turn on <b>LAN-only mode</b>.
+        The check code (and the IP address and serial number) are shown there.</p>
+      <div class="actions"><button class="btn primary" type="submit">Save &amp; test connection</button></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="hd"><h3>Printing</h3></div>
+    <div class="bd">
+      <div class="row">
+        <div class="lab"><b>Auto-level the bed</b><span>Probe the bed before every print (can also be changed per print).</span></div>
+        <label class="sw"><input type="checkbox" name="leveling" {{leveling}}><span></span></label>
+      </div>
+      <div class="row" style="display:block">
+        <div class="lab"><b>Check filaments before printing</b><span>Shows which print head prints each colour, with a 3D preview, before the printer starts.</span></div>
+        <div class="seg">
+          <label><input type="radio" name="confirm" value="always" {{c_always}}><div><b>Every time</b><span>Best for kids: a grown-up taps Print.</span></div></label>
+          <label><input type="radio" name="confirm" value="mismatch" {{c_mismatch}}><div><b>Only when colours don't match</b><span>Starts right away if every colour is already loaded.</span></div></label>
+          <label><input type="radio" name="confirm" value="never" {{c_never}}><div><b>Never</b><span>Always start immediately, picking the closest loaded colours.</span></div></label>
+        </div>
+      </div>
+      <div class="row">
+        <div class="lab"><b>Pop up the check screen</b><span>Open it in the web browser as soon as Bambu Studio sends a print.</span></div>
+        <label class="sw"><input type="checkbox" name="open_confirm_window" {{open_window}}><span></span></label>
+      </div>
+      <div class="actions"><button class="btn primary" type="submit">Save</button></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="hd"><h3>Bambu Studio</h3></div>
+    <div class="bd">
+      <dl class="kv">
+        <dt>Printer</dt><dd><b>FlashForge Creator 5</b> <span class="muted">(in the printer list, under “User presets”)</span></dd>
+        <dt>Connection</dt><dd><code>http://127.0.0.1:{{port}}</code> <span class="muted">OctoPrint</span></dd>
+        <dt>API key</dt><dd><code id="key">{{api_key_masked}}</code><button type="button" class="mini" onclick="copyKey(this)">Copy</button></dd>
+      </dl>
+      <div class="row" style="display:block;border:0;padding-bottom:0">
+        <div class="lab"><b>Print heads</b><span>Filament 1–4 in Bambu Studio print from head 1–4. To move a part to another head, right-click it in <b>Prepare</b> → <b>Change filament</b>.</span></div>
+        <div class="heads" id="heads"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="hd"><h3>Use on another computer</h3></div>
+    <div class="bd">
+      <p style="margin:2px 0 0">Every computer that prints runs its own copy of this bridge. Install it the same way, then use
+        <b>Find my printer</b> and type the check code — or download a setup package that already knows this printer.</p>
+      <div class="steps">
+        <div class="os"><h4>Mac</h4><ol>
+          <li>Install <a href="https://bambulab.com/download/studio" target="_blank" rel="noopener">Bambu Studio</a> and open it once.</li>
+          <li>Open <b>Terminal</b> and paste:<div class="cmd"><code title="curl -fsSL https://raw.githubusercontent.com/jhicken/flashforge-bambu-bridge/main/install.sh | bash">curl -fsSL https://raw.githubusercontent.com/jhicken/flashforge-bambu-bridge/main/install.sh | bash</code><button type="button" class="mini" onclick="copyText(this.previousElementSibling.title, this)">Copy</button></div></li>
+          <li>Pick <b>FlashForge Creator 5</b> in Bambu Studio.</li></ol></div>
+        <div class="os"><h4>Windows</h4><ol>
+          <li>Install <a href="https://bambulab.com/download/studio" target="_blank" rel="noopener">Bambu Studio</a> and open it once.</li>
+          <li>Open <b>PowerShell</b> and paste:<div class="cmd"><code title="irm https://raw.githubusercontent.com/jhicken/flashforge-bambu-bridge/main/install.ps1 | iex">irm https://raw.githubusercontent.com/jhicken/flashforge-bambu-bridge/main/install.ps1 | iex</code><button type="button" class="mini" onclick="copyText(this.previousElementSibling.title, this)">Copy</button></div></li>
+          <li>Pick <b>FlashForge Creator 5</b> in Bambu Studio.</li></ol></div>
+      </div>
+      <div class="actions"><a class="btn" href="/share.zip" download>⬇ Setup package with this printer</a>
+        <span class="muted">Unzip it on the other computer and run <b>install.sh</b> (Mac) or <b>install.cmd</b> (Windows) — no typing needed.</span></div>
+      <div class="warn">🔒 The setup package includes the printer's check code. Only share it with computers on your home network.</div>
+    </div>
+  </section>
+  <div class="foot">Bridge running on this computer · <a href="/">Back to the printer</a></div>
+</form>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function copyText(t, b){
+  try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Failed'; }
+  setTimeout(() => b.textContent = 'Copy', 1500);
+}
+async function copyKey(b){
+  try {
+    const r = await fetch('/settings/key', {cache:'no-store'}); const k = await r.text();
+    await navigator.clipboard.writeText(k); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500);
+  } catch (e) { b.textContent = 'Failed'; }
+}
+async function refresh(){
+  let s;
+  try { s = await (await fetch('/status.json', {cache:'no-store'})).json(); } catch (e) { return; }
+  const pill = $('pill');
+  pill.className = 'pill ' + (s.online ? 'on' : 'off');
+  pill.lastElementChild.textContent = s.online ? 'Online · ' + (s.ip || '') : (s.configured === false ? 'Not set up' : 'Offline');
+  const st = $('status');
+  const title = !s.configured ? 'Not set up yet' : s.online ? 'Connected to ' + esc(s.name || 'Creator 5') : 'Can\u2019t reach the printer';
+  const sub = !s.configured ? 'Find your printer, type its check code, then press Save & test.'
+    : s.online ? esc(s.message || '') + (s.firmware ? ' · firmware ' + esc(s.firmware) : '') + (s.ip ? ' · ' + esc(s.ip) : '')
+    : 'Is it switched on, with LAN-only mode on? ' + esc(s.error || '');
+  st.innerHTML = '<span class="big">' + (!s.configured ? '🔧' : s.online ? '✅' : '😴') + '</span><div><b>' + title + '</b><span class="muted">' + sub + '</span></div>';
+  $('heads').innerHTML = (s.slots && s.slots.length ? s.slots : [1,2,3,4].map(n => ({slot:n}))).map(x =>
+    '<div><i style="background:' + (x.loaded && x.colour ? esc(x.colour) : 'transparent') + (x.loaded ? '' : ';border:1.5px dashed var(--muted)') + '"></i>' +
+    '<span><b>Head ' + x.slot + '</b><br><span class="muted">' + (x.loaded ? esc(x.material || 'Loaded') : 'Empty') + '</span></span></div>').join('');
+}
+function pick(p, btn){
+  $('ip').value = p.ip; $('serial').value = p.serial;
+  document.querySelectorAll('.found button').forEach(b => b.classList.toggle('on', b === btn));
+  $('findMsg').textContent = 'Filled in ' + p.name + '. Now type the check code and press Save.';
+  if (!$('code').placeholder.startsWith('•')) $('code').focus();
+}
+async function findPrinters(){
+  const btn = $('findBtn'), msg = $('findMsg');
+  btn.disabled = true; btn.innerHTML = '<span class="spin">⏳</span> Searching…'; $('found').innerHTML = '';
+  let list = [];
+  try { list = (await (await fetch('/discover', {cache:'no-store'})).json()).printers || []; } catch (e) {}
+  btn.disabled = false; btn.innerHTML = '🔍 Search again';
+  if (!list.length) { msg.textContent = 'No printer answered. Is it on, with LAN-only mode switched on? You can also type the details below.'; return; }
+  msg.textContent = list.length === 1 ? 'Found it!' : 'Found ' + list.length + ' printers. Pick yours:';
+  list.forEach(p => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = '<img src="/assets/printer.png" alt=""><div><b>' + esc(p.name) + '</b><span>' + esc(p.ip) + ' · ' + esc(p.serial) + '</span></div>';
+    b.onclick = () => pick(p, b); $('found').appendChild(b);
+  });
+  if (list.length === 1) pick(list[0], $('found').firstChild);
+}
+if (!$('ip').value || !$('serial').value) findPrinters();
+refresh(); setInterval(refresh, 4000);
+</script>
+</body>
+</html>
