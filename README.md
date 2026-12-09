@@ -45,10 +45,17 @@ Bambu Studio feels native with this printer: its own printer preset, a Bambu-sty
 
 **2. On the computer:** paste one line.
 
-| | |
-|---|---|
-| **Mac** (Terminal) | `curl -fsSL https://raw.githubusercontent.com/jhicken/flashforge-bambu-bridge/main/install.sh \| bash` |
-| **Windows** (PowerShell) | `irm https://raw.githubusercontent.com/jhicken/flashforge-bambu-bridge/main/install.ps1 \| iex` |
+**Mac**: open Terminal and run:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jhicken/flashforge-bambu-bridge/main/install.sh | bash
+```
+
+**Windows**: open PowerShell and run:
+
+```powershell
+irm https://raw.githubusercontent.com/jhicken/flashforge-bambu-bridge/main/install.ps1 | iex
+```
 
 The installer:
 
@@ -99,11 +106,11 @@ Choose in **Settings → Check filaments before printing**:
 
 ```mermaid
 flowchart LR
-    MW["🌐 MakerWorld"] -- "Open in Bambu Studio" --> BS["🧩 Bambu Studio<br/>FlashForge Creator 5 preset"]
-    BS -- "Upload and Print<br/>(OctoPrint API)" --> BR["🔌 ff_bridge.py<br/>127.0.0.1:8180"]
-    BS -. "Device tab (web page)" .-> BR
-    BR -- "LAN API :8898<br/>upload · print · control" --> P["🖨️ Creator 5"]
+    MW["🌐 MakerWorld"] --> BS["🧩 Bambu Studio"]
+    BS -- "Upload and Print" --> BR["🔌 Bridge<br/>127.0.0.1:8180"]
+    BR -- "LAN API :8898" --> P["🖨️ Creator 5"]
     P -- "camera :8080" --> BR
+    BR -. "Device tab" .-> BS
 ```
 
 Bambu Studio can send G-code to third-party printers that run OctoPrint, so the bridge pretends to be OctoPrint:
